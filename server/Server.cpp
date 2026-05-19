@@ -1,19 +1,16 @@
 /**
  * @file Server.cpp
- * @brief Серверное приложение для распределённого численного интегрирования
+ * @brief Г‘ГҐГ°ГўГҐГ°Г­Г®ГҐ ГЇГ°ГЁГ«Г®Г¦ГҐГ­ГЁГҐ Г¤Г«Гї Г°Г Г±ГЇГ°ГҐГ¤ГҐГ«ВёГ­Г­Г®ГЈГ® Г·ГЁГ±Г«ГҐГ­Г­Г®ГЈГ® ГЁГ­ГІГҐГЈГ°ГЁГ°Г®ГўГ Г­ГЁГї
  *
- * Сервер принимает от пользователя параметры интегрирования,
- * распределяет вычисления между сервером и клиентом
- * и собирает итоговый результат.
+ * Г‘ГҐГ°ГўГҐГ° ГЇГ°ГЁГ­ГЁГ¬Г ГҐГІ Г®ГІ ГЇГ®Г«ГјГ§Г®ГўГ ГІГҐГ«Гї ГЇГ Г°Г Г¬ГҐГІГ°Г» ГЁГ­ГІГҐГЈГ°ГЁГ°Г®ГўГ Г­ГЁГї,
+ * Г°Г Г±ГЇГ°ГҐГ¤ГҐГ«ГїГҐГІ ГўГ»Г·ГЁГ±Г«ГҐГ­ГЁГї Г¬ГҐГ¦Г¤Гі Г±ГҐГ°ГўГҐГ°Г®Г¬ ГЁ ГЄГ«ГЁГҐГ­ГІГ®Г¬
+ * ГЁ Г±Г®ГЎГЁГ°Г ГҐГІ ГЁГІГ®ГЈГ®ГўГ»Г© Г°ГҐГ§ГіГ«ГјГІГ ГІ.
  */
 #include <iostream>
 #include <winsock2.h>
 #include "Integrator.h"
 #pragma comment(lib, "ws2_32.lib")
- /**
-  * @brief Точка входа серверного приложения
-  * @return Код завершения программы
-  */
+
 int main() {
     WSADATA wsa;
     WSAStartup(MAKEWORD(2, 2), &wsa);
@@ -24,7 +21,7 @@ int main() {
     serverAddr.sin_addr.s_addr = INADDR_ANY;
     bind(serverSocket, (sockaddr*)&serverAddr, sizeof(serverAddr));
     listen(serverSocket, 1);
-    // Ввод параметров интегрирования
+    
     double a, b, h;
     
     std::cout << "Enter lower bound a: ";
@@ -34,22 +31,21 @@ int main() {
     std::cout << "Enter step h: ";
     std::cin >> h;
     std::cout << "Server waiting for client..." << std::endl;
-    // Ожидание подключения клиента
+   
     SOCKET clientSocket = accept(serverSocket, nullptr, nullptr);
     double mid = (a + b) / 2.0;
-    // Передача поддиапазона клиенту
+    
     double data[3] = { mid, b, h };
     send(clientSocket, (char*)data, sizeof(data), 0);
-    // Считаем свою часть
+    
     double serverResult = Integrator::integrateRange(a, mid, h);
 
-    // Получаем результат клиента
     double clientResult;
     recv(clientSocket, (char*)&clientResult, sizeof(clientResult), 0);
 
     double total = serverResult + clientResult;
     std::cout << "Total result: " << total << std::endl;
-    // Очистка ресурсов
+   
     closesocket(clientSocket);
     closesocket(serverSocket);
     WSACleanup();
